@@ -3,6 +3,11 @@
     "configurations": [
         {
             "name": "Debug",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/debug/rust-algos",
+            "args": [],
+            "preLaunchTask": "rust: cargo build"
         }
     ]
 }

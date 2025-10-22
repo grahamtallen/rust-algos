@@ -272,3 +272,116 @@ mod genericmax {
         assert_eq!(max_in_vec(&empty), None);
     }
 }
+
+#[cfg(test)]
+mod wordindex {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn word_indices(text: &str) -> HashMap<String, Vec<usize>> {
+        // TODO: implement
+
+        let mut result: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, word) in text.split_ascii_whitespace().enumerate() {
+            result.entry(word.to_ascii_lowercase()).or_default().push(i);
+        }
+        result
+    }
+
+    #[test]
+    fn test_word_indices() {
+        let map = word_indices("Rust rust is fast rust");
+        assert_eq!(map["rust"], vec![0, 1, 4]);
+        assert_eq!(map["is"], vec![2]);
+    }
+}
+
+#[cfg(test)]
+mod shapes {
+    use std::f64::consts::PI;
+
+    use super::*;
+
+    trait Shape {
+        fn area(&self) -> f64;
+    }
+
+    struct Circle {
+        radius: f64,
+    }
+    struct Rectangle {
+        width: f64,
+        height: f64,
+    }
+
+    impl Shape for Circle {
+        fn area(&self) -> f64 {
+            // pi * r squared
+            PI * (self.radius.powf(2.00))
+        }
+    }
+
+    impl Shape for Rectangle {
+        fn area(&self) -> f64 {
+            self.width * self.height
+        }
+    }
+
+    #[test]
+    fn test_shape_areas() {
+        let c = Circle { radius: 2.0 };
+        let r = Rectangle {
+            width: 3.0,
+            height: 4.0,
+        };
+        assert!((c.area() - 12.56).abs() < 0.1);
+        assert_eq!(r.area(), 12.0);
+    }
+}
+
+#[cfg(test)]
+mod kv_basic {
+    use super::*;
+    use std::{collections::HashMap, sync::Mutex};
+
+    struct KVStore {
+        data: Mutex<HashMap<String, String>>,
+    }
+
+    impl KVStore {
+        fn new() -> Self {
+            KVStore {
+                data: Mutex::new(HashMap::new()),
+            }
+        }
+        fn set(&mut self, key: String, value: String) {
+            let result = self.data.lock();
+            match result {
+                Ok(mut result) => {
+                    result.insert(key, value);
+                }
+                _err => {
+                    println!("Error getting key: {}", key);
+                }
+            }
+        }
+        fn get(&self, key: &str) -> Option<String> {
+            /* TODO */
+            let result = self.data.lock();
+            match result {
+                Ok(result) => result.get(key).cloned(),
+                _Err => {
+                    println!("Error getting key: {}", key);
+                    None
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_kv_basic() {
+        let mut kv = KVStore::new();
+        kv.set("a".into(), "1".into());
+        assert_eq!(kv.get("a"), Some("1".into()));
+    }
+}
